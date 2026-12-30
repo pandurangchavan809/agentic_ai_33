@@ -27,6 +27,13 @@ The visible text is in `src/launch/Launch.tsx`. The logo on the launch screen an
 
 Follow section 6 of [PROJECT.md](PROJECT.md). It has two methods and prompts you can paste into OpenCode.
 
+## Sound
+
+All sound is made in code by `src/launch/audio.ts`. There are no audio files and nothing to license. The cues are called from the timelines in `src/launch/Launch.tsx`.
+
+- Browsers keep a page silent until the first click, tap or key. The Launch button always has sound. To hear the drive into the car too, press any key as soon as the page opens, or start Chrome with `--autoplay-policy=no-user-gesture-required`.
+- Press **M** to switch the sound off or on.
+
 ## On launch day
 
 - Use Chrome or Edge with hardware acceleration on.

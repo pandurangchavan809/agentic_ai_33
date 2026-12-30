@@ -28,6 +28,7 @@ Packages: React 19, TypeScript, Vite 8, Tailwind CSS 4, three.js with React Thre
 | File | Purpose | Safe to edit? |
 |---|---|---|
 | `src/launch/Launch.tsx` | Launch text, button and full launch sequence | Text: yes. Sequence: only if asked |
+| `src/launch/audio.ts` | All sound, made in code. Finale sounds follow some of the bursts in `Fireworks` (`Particles.tsx`) | Only if asked |
 | `src/content.ts` | Module names used by the shared cockpit code; not shown here | No |
 | `src/index.css` | Colours, text styles, Launch button | Only if asked |
 | `src/App.tsx` | Page, loading bar, fallback without WebGL | Only when integrating |

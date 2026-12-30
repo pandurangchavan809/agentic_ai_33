@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { calm, DISPLAY, displayPose, live, type Pose, stage, whenReady } from '../stage'
 import visteon from '../visteon-logo.png'
 import logo from '../vshows-logo.png'
+import { sound, startAudio, stopAudio } from './audio'
 
 /**
  * Parks the camera so the car's display is large and whole with the dashboard around it.
@@ -36,8 +37,12 @@ export default function Launch() {
     document.title = 'Launch VShows'
     live.screen = 'launch'
     Object.assign(stage, opening)
+    startAudio()
     const off = whenReady(() => {
-      const arm = () => setPhase('armed')
+      const arm = () => {
+        setPhase('armed')
+        sound.ready()
+      }
       if (calm()) {
         Object.assign(stage, seat, parked(), { cabin: 1, screens: 1, ambient: 0.8, headlights: 1, speed: 0 })
         return arm()
@@ -55,15 +60,24 @@ export default function Launch() {
         .to(stage, { cx: -1.7, cy: 0.58, cz: 6, duration: 2.6, ease: 'power1.out' }, 0.9)
         .to(stage, { cx: -6, cy: 1.2, cz: 3.4, lz: 0.3, speed: 1.1, duration: 2, ease: 'sine.in' })
         .to(stage, { cx: -4.6, cy: 1.2, cz: 0.9, lx: 0, ly: 0.8, lz: 0.6, speed: 0.1, duration: 1.7, ease: 'power2.out' })
-        .to(stage, { door: 1, ambient: 1, duration: 1.4, ease: flow }, '-=1')
+        .call(sound.doorOpen, [], '-=1')
+        .to(stage, { door: 1, ambient: 1, duration: 1.4, ease: flow }, '<')
         .to(stage, { cx: -1.35, cy: 1, cz: 0.35, fov: 46, streams: 0.1, duration: 1.6, ease: 'power2.in' }, '-=0.3')
-        .call(() => setEntering(true), [], '<')
+        .call(() => {
+          setEntering(true)
+          sound.enter()
+        }, [], '<')
         .to(stage, { ...seat, duration: 1.7, ease: 'power2.out' })
-        .to(stage, { screens: 1, duration: 1.7, ease: 'none' }, '-=1')
+        .addLabel('screens', '-=1')
+        .to(stage, { screens: 1, duration: 1.7, ease: 'none' }, 'screens')
         .to(stage, { door: 0, duration: 1.4, ease: flow }, '<')
         .to(stage, { ambient: 1.8, duration: 0.12, yoyo: true, repeat: 3 }, '<0.4')
         .set(stage, { cabin: 1 })
         .to(stage, { ...parked(), ambient: 0.8, duration: 1.9, ease: flow }, '-=0.5')
+      // Sound, placed by the same clock. The lamps blink at 0.6, 0.94 and 1.35.
+      tl.call(sound.dark, [], 0.02).call(sound.lamp, [], 0.6).call(sound.lamp, [], 0.94).call(sound.awake, [], 1.35)
+        .call(sound.pass, [], 3.5)
+        .call(sound.screens, [], 'screens')
     })
     const fit = () => {
       if (stage.party < 0 && stage.cabin && !drive.current?.isActive()) Object.assign(stage, parked())
@@ -73,6 +87,7 @@ export default function Launch() {
       off()
       window.removeEventListener('resize', fit)
       drive.current?.kill()
+      stopAudio()
       gsap.killTweensOf(stage)
       live.panel = null
     }
@@ -82,12 +97,14 @@ export default function Launch() {
     if (pressed) return
     setPressed(true)
     const quiet = calm()
+    sound.press()
     const tl = gsap.timeline()
     if (!quiet) tl.to(stage, { ambient: 3.2, duration: 0.09, yoyo: true, repeat: 5 }, 0) // the whole cabin blinks
     tl.call(() => setFlash(!quiet), [], 0.5)
     tl.call(() => {
       // Cut outside while the screen is bright.
       setPhase('party')
+      sound.reveal()
       Object.assign(stage, {
         cabin: 0, door: 0, cx: -8.2, cy: 0.95, cz: 1.4, lx: 0, ly: 1.42, lz: 0.2, fov: 34, sx: 0, sy: 0,
         streams: 1.1, speed: quiet ? 0 : 1.5, headlights: 1, light: 1.15, points: 1, form: 1, word: quiet ? 1 : 0,
@@ -99,7 +116,7 @@ export default function Launch() {
       .to(stage, { cx: -9.6, cy: 1.3, cz: 0, duration: 4.2, ease: 'power2.out' }, 0.72)
       .to(stage, { headlights: 0.15, duration: 0.09, yoyo: true, repeat: 7 }, 1)
     // The finale never ends: fireworks return, the camera drifts, the car keeps driving.
-    gsap.fromTo(stage, { party: 0 }, { party: 6, duration: 6, ease: 'none', repeat: -1, delay: 0.7, immediateRender: false })
+    gsap.fromTo(stage, { party: 0 }, { party: 6, duration: 6, ease: 'none', repeat: -1, delay: 0.7, immediateRender: false, onStart: sound.round, onRepeat: sound.round })
     gsap.to(stage, { cz: 2.2, cy: 1.05, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 5 })
     gsap.to(stage, { cx: -8.9, duration: 13, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 5 })
     gsap.to(stage, { speed: 2, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 5 })
