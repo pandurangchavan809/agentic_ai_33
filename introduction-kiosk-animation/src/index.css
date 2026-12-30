@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/* Side by side on landscape screens, stacked on portrait kiosks and phones. */
+@custom-variant wide (@media (min-width: 64rem) and (min-aspect-ratio: 1/1));
+@custom-variant tall (@media not all and (min-width: 64rem) and (min-aspect-ratio: 1/1));
+
+@theme {
+  --font-display: 'Inter Variable', 'Segoe UI', sans-serif;
+  --font-body: 'Inter Variable', 'Segoe UI', sans-serif;
+  --color-night: #0d1440;
+  --color-ice: #ffffff;
+  --color-haze: #c3cdf0;
+  --color-sky: #5cc8ff;
+  --color-aqua: #9be0ff;
+  --color-violet: #8f7dff;
+}
+
+@layer base {
+  /* All sizes grow with the screen, so a large display stays readable from a distance. */
+  html { font-size: max(16px, min(1.111vw, 1.975vh)); }
+  @media (max-aspect-ratio: 1/1) { html { font-size: max(16px, 2.1vw); } }
+  html, body { height: 100%; overflow: hidden; cursor: none; }
+  html { background: var(--color-night); color-scheme: dark; scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+  body { font-family: var(--font-body); color: var(--color-ice); background: var(--color-night); overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--color-aqua); outline-offset: 4px; }
+}
+
+@utility title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 3.7vw, 3.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+@utility lede {
+  font-size: clamp(1.02rem, 1.25vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--color-haze);
+}
+
+.stage { position: fixed; inset: 0; }
+.stage canvas { display: block; }
+
+/* Words arrive softly one after another and leave together. */
+.words { opacity: 0; visibility: hidden; transition: opacity 1.1s ease, visibility 0s 1.1s; }
+.words[data-on='true'] { opacity: 1; visibility: visible; transition: opacity 1.1s ease; }
+.words [data-r] { opacity: 0; transform: translateY(1.6rem); transition: opacity 0s 1.1s, transform 0s 1.1s; }
+.words[data-on='true'] [data-r] {
+  opacity: 1; transform: none;
+  transition: opacity 1.3s ease, transform 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--n) * 0.16s + 0.15s);
+}

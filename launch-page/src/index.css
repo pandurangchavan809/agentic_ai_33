@@ -1,0 +1,76 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@theme {
+  --font-display: 'Inter Variable', 'Segoe UI', sans-serif;
+  --font-body: 'Inter Variable', 'Segoe UI', sans-serif;
+  --color-night: #0d1440;
+  --color-ice: #ffffff;
+  --color-haze: #c3cdf0;
+  --color-sky: #5cc8ff;
+  --color-aqua: #9be0ff;
+  --color-violet: #8f7dff;
+}
+
+@layer base {
+  html { background: var(--color-night); color-scheme: dark; scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+  body { font-family: var(--font-body); color: var(--color-ice); background: var(--color-night); overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-aqua); outline-offset: 4px; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+}
+
+@utility title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 3.7vw, 3.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+@utility lede {
+  font-size: clamp(1.02rem, 1.25vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--color-haze);
+}
+
+.stage { position: fixed; inset: 0; }
+.stage canvas { display: block; }
+
+/* Start button, shaped like the one in a car: brushed metal, dark glass, a slow light running round the rim */
+@property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.ignition {
+  position: relative; display: grid; place-items: center; align-content: center; aspect-ratio: 1; border-radius: 50%;
+  color: #fff; font-weight: 600; line-height: 1.05; letter-spacing: -0.01em;
+  background:
+    radial-gradient(circle at 50% 28%, #3a4cb0, #141c5c 52%, #0a1036 82%) padding-box,
+    conic-gradient(from var(--turn), #6d7690, #f4f7ff 10%, #59617a 26%, #5cc8ff 44%, #fff 50%, #8f7dff 58%, #474f66 74%, #eef2ff 90%, #6d7690) border-box;
+  border: max(4px, 0.7cqw) solid transparent;
+  box-shadow: 0 0 0 0.8cqw #0a1036, 0 0 8cqw rgb(92 200 255 / 0.5), inset 0 0 3cqw rgb(92 200 255 / 0.5);
+  animation: turn 7s linear infinite;
+  transition: transform 0.18s, box-shadow 0.3s;
+}
+.ignition:hover { box-shadow: 0 0 0 0.8cqw #0a1036, 0 0 13cqw rgb(92 200 255 / 0.85), inset 0 0 5cqw rgb(130 215 255 / 0.8); }
+.ignition:active { transform: scale(0.955); }
+.ignition::before, .ignition::after {
+  content: ''; position: absolute; inset: -2cqw; border-radius: 50%; border: 0.3cqw solid var(--color-sky);
+  animation: call 3s ease-out infinite; pointer-events: none;
+}
+.ignition::after { border-color: var(--color-violet); animation-delay: 1.5s; }
+.ignition[data-lit='true'] { background: radial-gradient(circle at 50% 30%, #c9f0ff, #2f7de6 72%) padding-box, linear-gradient(#fff, #cfeaff) border-box; }
+@keyframes turn { to { --turn: 360deg; } }
+@keyframes call { from { transform: scale(0.95); opacity: 0.9; } to { transform: scale(1.28); opacity: 0; } }
+
+/* The scrolling hand on the first screen */
+.hint-hand { animation: swipe 1.3s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
+.hint-trail { animation: trail 1.3s ease-out infinite; }
+@keyframes swipe { 0% { transform: translateY(-6px); } 60%, 100% { transform: translateY(18px); } }
+@keyframes trail { 0%, 15% { opacity: 0; } 60% { opacity: 1; } 100% { opacity: 0; } }
+
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+.rise { animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
