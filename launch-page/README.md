@@ -21,7 +21,7 @@ Open the address shown in the terminal, usually http://localhost:5173/.
 
 ## Change text
 
-The visible text is in `src/launch/Launch.tsx`. The word "VShows" made of particles is in `src/scene/Particles.tsx`.
+The visible text is in `src/launch/Launch.tsx`. The logo on the launch screen and in the particles is `src/vshows-logo.png`.
 
 ## Add it to the company VShows app
 

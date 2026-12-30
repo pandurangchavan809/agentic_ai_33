@@ -70,13 +70,13 @@ Main `stage` values:
 | `headlights`, `ambient`, `light` | Headlamps; cabin light; studio light |
 | `streams`, `speed`, `boost` | Light trails; road speed; extra speed while scrolling |
 | `screens`, `cabin` | Cockpit screens on; launch camera is in the seat |
-| `word`, `party` | Particles spell "VShows"; fireworks time (-1 = off) |
+| `word`, `party` | Particles form the logo; fireworks time (-1 = off) |
 
 ### Launch phases
 
 1. `drive`: lights blink on, camera circles the car, door opens, camera goes in, screens start. "Skip to the button" jumps ahead.
 2. `armed`: the Launch button is on the car's centre screen and can be pressed.
-3. `party`: starts 0.72 seconds after the click. Cabin blinks, white flash, camera outside, particles form "VShows", fireworks repeat forever.
+3. `party`: starts 0.72 seconds after the click. Cabin blinks, white flash, camera outside, particles form the VShows logo, fireworks repeat forever.
 
 The click only plays the animation. It does **not** deploy or switch on anything.
 
@@ -84,7 +84,7 @@ The click only plays the animation. It does **not** deploy or switch on anything
 
 | Request | Do this |
 |---|---|
-| Change launch text | Search for its text in `src/launch/Launch.tsx`. The word formed by particles is made in `src/scene/Particles.tsx` |
+| Change launch text | Search for its text in `src/launch/Launch.tsx`. The Launch button's screen and the particles both use the logo `src/vshows-logo.png` (transparent PNG, white and orange) |
 
 ## 6. Add the page to the company VShows app
 

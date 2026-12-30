@@ -2,48 +2,53 @@ import { useFrame, useLoader } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { stage } from '../stage'
+import logo from '../vshows-logo.png'
 import { HEAT, shared } from './shaders'
 
-/** Points spread over the word, floating above the car and facing the side camera. */
-function wordTargets(count: number) {
+/** Points spread over the logo, floating above the car and facing the side camera. `tint` is 1 on its orange parts. */
+function logoTargets(image: HTMLImageElement, count: number) {
+  const [W, H] = [image.naturalWidth, image.naturalHeight]
+  const width = 5.6
   const canvas = document.createElement('canvas')
-  canvas.width = 900
-  canvas.height = 220
+  canvas.width = W
+  canvas.height = H
   const g = canvas.getContext('2d', { willReadFrequently: true })!
-  g.font = '700 190px "Inter Variable", sans-serif'
-  g.textAlign = 'center'
-  g.textBaseline = 'middle'
-  g.fillText('VShows', 450, 116)
-  const { data } = g.getImageData(0, 0, 900, 220)
+  g.drawImage(image, 0, 0)
+  const { data } = g.getImageData(0, 0, W, H)
   const lit: number[] = []
-  for (let i = 0; i < 900 * 220; i++) if (data[i * 4 + 3] > 128) lit.push(i)
-  const out = new Float32Array(count * 3)
+  for (let i = 0; i < W * H; i++) if (data[i * 4 + 3] > 128) lit.push(i)
+  const place = new Float32Array(count * 3)
+  const tint = new Float32Array(count)
   for (let i = 0; i < count; i++) {
     const p = lit[Math.floor(Math.random() * lit.length)] ?? 0
-    out[i * 3] = (Math.random() - 0.5) * 0.16
-    out[i * 3 + 1] = 2.35 - ((Math.floor(p / 900) + Math.random()) / 220 - 0.5) * 1.5
-    out[i * 3 + 2] = (((p % 900) + Math.random()) / 900 - 0.5) * 6.1
+    place[i * 3] = (Math.random() - 0.5) * 0.1
+    place[i * 3 + 1] = 2.35 - (((Math.floor(p / W) + Math.random()) / H - 0.5) * width * H) / W
+    place[i * 3 + 2] = (((p % W) + Math.random()) / W - 0.5) * width
+    tint[i] = data[p * 4 + 2] < 128 ? 1 : 0
   }
-  return out
+  return { place, tint }
 }
 
-/** Forty-two thousand points: loose waves, then the car, then the word. */
+/** Forty-two thousand points: loose waves, then the car, then the logo. */
 export function Particles() {
   const buffer = useLoader(THREE.FileLoader, '/models/car-points.bin', (l) => l.setResponseType('arraybuffer')) as ArrayBuffer
+  const image = useLoader(THREE.ImageLoader, logo)
   const { geometry, material } = useMemo(() => {
     const car = new Float32Array(buffer)
     const n = car.length / 3
     const rand = new Float32Array(n * 4).map(() => Math.random())
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.BufferAttribute(car, 3))
-    geometry.setAttribute('aWord', new THREE.BufferAttribute(wordTargets(n), 3))
+    const { place, tint } = logoTargets(image, n)
+    geometry.setAttribute('aWord', new THREE.BufferAttribute(place, 3))
+    geometry.setAttribute('aTint', new THREE.BufferAttribute(tint, 1))
     geometry.setAttribute('aRand', new THREE.BufferAttribute(rand, 4))
     const material = new THREE.ShaderMaterial({
       uniforms: { uTime: shared.uTime, uForm: { value: 0 }, uWord: { value: 0 }, uAlpha: { value: 1 }, uSize: { value: 1 } },
       vertexShader: /* glsl */ `
-        attribute vec3 aWord; attribute vec4 aRand;
+        attribute vec3 aWord; attribute vec4 aRand; attribute float aTint;
         uniform float uTime, uForm, uWord, uAlpha, uSize;
-        varying vec3 vCol; varying float vA;
+        varying vec3 vCol; varying float vA, vSolid;
         ${HEAT}
         void main() {
           // Loose state: thirty ribbons rolling in from behind the car.
@@ -76,21 +81,27 @@ export function Particles() {
           gl_PointSize = clamp((0.7 + aRand.z * 1.3 + hot * 0.8) * uSize / -mv.z, 1.0, 9.0);
           float hue = mix(strand * 0.95, clamp(0.12 + (position.z + 2.0) / 4.5 * 0.75, 0.0, 1.0), e);
           vCol = mix(heat(hue), mix(WORD, vec3(1.0), aRand.x), w) * (0.85 + hot * 0.9 + w * 0.5);
+          vSolid = w * aTint;
+          vCol = mix(vCol, vec3(0.9, 0.136, 0.009) * (0.9 + 0.45 * aRand.x), vSolid); // the logo's orange
           float edge = smoothstep(0.0, 0.12, run) * smoothstep(1.0, 0.85, run);
           vA = mix(0.55 * edge, 0.8, e) * uAlpha;
         }`,
       fragmentShader: /* glsl */ `
-        varying vec3 vCol; varying float vA;
+        varying vec3 vCol; varying float vA, vSolid;
         void main() {
           float d = length(gl_PointCoord - 0.5);
-          gl_FragColor = vec4(vCol, vA * smoothstep(0.5, 0.1, d));
+          float a = vA * smoothstep(0.5, 0.1, d);
+          // White and blue points add light; orange ones cover the blue sky, or they would turn pink.
+          gl_FragColor = vec4(vCol * a, a * vSolid);
         }`,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
     })
     return { geometry, material }
-  }, [buffer])
+  }, [buffer, image])
 
   const cloud = useRef<THREE.Points>(null)
   useFrame(({ size, viewport, camera }) => {

@@ -1,6 +1,8 @@
 import gsap from 'gsap'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { calm, DISPLAY, displayPose, live, type Pose, stage, whenReady } from '../stage'
+import visteon from '../visteon-logo.png'
+import logo from '../vshows-logo.png'
 
 /**
  * Parks the camera so the car's display is large and whole with the dashboard around it.
@@ -26,6 +28,7 @@ export default function Launch() {
   const [phase, setPhase] = useState<Phase>('drive')
   const [pressed, setPressed] = useState(false)
   const [flash, setFlash] = useState(false)
+  const [entering, setEntering] = useState(false)
   const drive = useRef<gsap.core.Timeline | null>(null)
 
   // Lamps blink awake, light streams in, a turn around the car, then in through the door to the screen.
@@ -54,6 +57,7 @@ export default function Launch() {
         .to(stage, { cx: -4.6, cy: 1.2, cz: 0.9, lx: 0, ly: 0.8, lz: 0.6, speed: 0.1, duration: 1.7, ease: 'power2.out' })
         .to(stage, { door: 1, ambient: 1, duration: 1.4, ease: flow }, '-=1')
         .to(stage, { cx: -1.35, cy: 1, cz: 0.35, fov: 46, streams: 0.1, duration: 1.6, ease: 'power2.in' }, '-=0.3')
+        .call(() => setEntering(true), [], '<')
         .to(stage, { ...seat, duration: 1.7, ease: 'power2.out' })
         .to(stage, { screens: 1, duration: 1.7, ease: 'none' }, '-=1')
         .to(stage, { door: 0, duration: 1.4, ease: flow }, '<')
@@ -104,7 +108,12 @@ export default function Launch() {
   return (
     <main className="fixed inset-0 z-10 overflow-hidden">
       <h1 className="sr-only">Launch VShows</h1>
-      <p className="absolute top-6 left-[max(6vw,20px)] text-lg font-semibold">Visteon Tech Shows</p>
+      {/* Outside the car only: the cockpit belongs to the Launch button. */}
+      <img
+        src={visteon}
+        alt="Visteon"
+        className={`absolute top-[max(2.6vh,18px)] left-[max(4vw,20px)] w-[clamp(135px,12vw,275px)] ${phase === 'party' || (phase === 'drive' && !entering) ? '' : 'opacity-0 transition-opacity duration-700'}`}
+      />
 
       {phase === 'drive' && (
         <button
@@ -118,15 +127,12 @@ export default function Launch() {
       {phase !== 'party' && (
         <div ref={(el) => void (live.panel = el)} className="absolute [container-type:size]">
           <div
-            className="flex h-full flex-col items-center justify-center gap-[6cqh] transition-opacity duration-700"
+            className="flex h-full flex-col items-center justify-center gap-[7cqh] transition-opacity duration-700"
             style={{ opacity: phase === 'armed' ? 1 : 0 }}
             inert={phase !== 'armed'}
           >
-            <p className="text-[6cqw] leading-none font-semibold tracking-[-0.02em]">VShows</p>
+            <img src={logo} alt="VShows" className="relative z-10 w-[34cqw]" />
             <button className="ignition w-[34cqw] max-w-[58cqh] text-[5cqw]" data-lit={pressed} onClick={launch}>
-              <svg viewBox="0 0 24 24" className="mb-[1.2cqw] w-[4.8cqw]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <path d="M12 3v9M6.6 6.6a7.600 7.600 0 1 0 10.800 0" />
-              </svg>
               Launch
             </button>
           </div>
@@ -134,7 +140,7 @@ export default function Launch() {
       )}
 
       {phase === 'party' && (
-        // The particles above the car spell "VShows"; this finishes the sentence.
+        // The particles above the car form the VShows logo; this finishes the sentence.
         <p role="status" className="rise title absolute inset-x-0 bottom-[6svh] text-center !text-[clamp(2.2rem,5vw,4.8rem)]" style={{ animationDelay: '1.6s' }}>
           <span className="sr-only">VShows </span>is now live
         </p>
