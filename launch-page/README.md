@@ -1,6 +1,6 @@
 # VShows launch page
 
-The camera drives into a 3D car and stops at its centre screen. The CEO presses **Launch**, and a celebration with "VShows is now live" plays and keeps moving.
+The camera drives into a 3D car and stops at its centre screen. The CEO presses **Launch**, and a celebration with the VShows logo and "Now live" plays and keeps moving.
 
 This folder is a complete project. It does not need the introduction page. Frontend only: no backend, database, login or API keys.
 

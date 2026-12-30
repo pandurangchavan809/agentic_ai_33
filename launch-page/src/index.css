@@ -71,6 +71,24 @@
 @keyframes rise { from { opacity: 0; transform: translateY(26px); } }
 .rise { animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
+/* "Now live" in the finale: a badge that opens out of its green dot once the logo has formed.
+   Dark glass and a light running round the rim, like the Launch button. */
+.on-air {
+  border: max(1.5px, 0.075em) solid transparent; border-radius: 9em; white-space: nowrap;
+  background:
+    linear-gradient(#1b2a80, #0b1244) padding-box,
+    conic-gradient(from var(--turn), #3d4a8f, #3d4a8f 30%, #2ee59d 44%, #fff 50%, #5cc8ff 56%, #3d4a8f 70%) border-box;
+  box-shadow: 0 0.3em 1.4em rgb(5 10 45 / 0.45), 0 0 1.5em rgb(46 229 157 / 0.22);
+  animation: turn 5s linear infinite, badge 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 1.6s both;
+}
+.on-air-word { animation: word 0.8s ease-out 2.1s both; }
+@keyframes badge { from { opacity: 0; clip-path: inset(0 calc(100% - 2.4em) 0 0 round 9em); } 35% { opacity: 1; } to { opacity: 1; clip-path: inset(-3em -3em -3em -3em round 9em); } }
+@keyframes word { from { opacity: 0; transform: translateX(-0.5em); } }
+.on-air-dot { position: relative; width: 0.6em; height: 0.6em; border-radius: 50%; background: #2ee59d; box-shadow: 0 0 0.7em rgb(46 229 157 / 0.75); }
+.on-air-dot::before, .on-air-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #2ee59d; animation: ping 2.4s ease-out infinite; }
+.on-air-dot::after { animation-delay: 1.2s; }
+@keyframes ping { from { transform: scale(1); opacity: 0.55; } to { transform: scale(2.7); opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

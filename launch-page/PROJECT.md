@@ -17,7 +17,7 @@ Read this whole file before you edit anything. The design is finished and approv
 
 ## 2. What the project is
 
-The camera drives into a 3D car and stops at its centre screen. The CEO presses Launch, and a celebration with "VShows is now live" plays and keeps moving.
+The camera drives into a 3D car and stops at its centre screen. The CEO presses Launch, and a celebration with the VShows logo and "Now live" plays and keeps moving.
 
 It is one page with no router, so it opens at any address. The introduction page is a separate project owned by another teammate.
 
@@ -74,7 +74,7 @@ Main `stage` values:
 
 ### Launch phases
 
-1. `drive`: lights blink on, camera circles the car, door opens, camera goes in, screens start. "Skip to the button" jumps ahead.
+1. `drive`: lights blink on, camera circles the car, door opens, camera goes in, screens start.
 2. `armed`: the Launch button is on the car's centre screen and can be pressed.
 3. `party`: starts 0.72 seconds after the click. Cabin blinks, white flash, camera outside, particles form the VShows logo, fireworks repeat forever.
 
@@ -177,7 +177,7 @@ Use one at a time and check the result before the next.
 
 - [ ] `npm run build` finishes without errors
 - [ ] Launch: camera enters the car, no steering wheel, one Launch button on the screen
-- [ ] After the click: fireworks and "VShows is now live", still moving after one minute, no restart
+- [ ] After the click: fireworks, the VShows logo and "Now live" at the top right, still moving after one minute, no restart
 - [ ] Opening the page directly and refreshing it both work
 - [ ] No red errors in the browser console (F12) and no failed files in the Network tab
 - [ ] The company app's other pages look the same as before

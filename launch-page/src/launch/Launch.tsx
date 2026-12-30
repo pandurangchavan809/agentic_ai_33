@@ -108,21 +108,20 @@ export default function Launch() {
   return (
     <main className="fixed inset-0 z-10 overflow-hidden">
       <h1 className="sr-only">Launch VShows</h1>
-      {/* Outside the car only: the cockpit belongs to the Launch button. */}
-      <img
-        src={visteon}
-        alt="Visteon"
-        className={`absolute top-[max(2.6vh,18px)] left-[max(4vw,20px)] w-[clamp(135px,12vw,275px)] ${phase === 'party' || (phase === 'drive' && !entering) ? '' : 'opacity-0 transition-opacity duration-700'}`}
-      />
-
-      {phase === 'drive' && (
-        <button
-          onClick={() => drive.current?.progress(1)}
-          className="absolute right-[max(6vw,20px)] bottom-6 min-h-11 px-2 text-haze transition hover:text-white"
-        >
-          Skip to the button
-        </button>
-      )}
+      <header className="absolute inset-x-[max(4vw,20px)] top-[max(2.2vh,14px)] flex min-h-[2.4em] items-center justify-between text-[clamp(1.05rem,1.5vw,2.3rem)] leading-none">
+        {/* Outside the car only: the cockpit belongs to the Launch button. */}
+        <img
+          src={visteon}
+          alt="Visteon"
+          className={`w-[clamp(125px,11vw,250px)] ${phase === 'party' || (phase === 'drive' && !entering) ? '' : 'opacity-0 transition-opacity duration-700'}`}
+        />
+        {phase === 'party' && (
+          <p role="status" className="on-air flex h-[2.4em] items-center gap-[0.7em] pr-[1.15em] pl-[1em] font-semibold">
+            <span className="on-air-dot" aria-hidden="true" />
+            <span className="on-air-word"><span className="sr-only">VShows is </span>Now live</span>
+          </p>
+        )}
+      </header>
 
       {phase !== 'party' && (
         <div ref={(el) => void (live.panel = el)} className="absolute [container-type:size]">
@@ -139,12 +138,6 @@ export default function Launch() {
         </div>
       )}
 
-      {phase === 'party' && (
-        // The particles above the car form the VShows logo; this finishes the sentence.
-        <p role="status" className="rise title absolute inset-x-0 bottom-[6svh] text-center !text-[clamp(2.2rem,5vw,4.8rem)]" style={{ animationDelay: '1.6s' }}>
-          <span className="sr-only">VShows </span>is now live
-        </p>
-      )}
       <div className="pointer-events-none absolute inset-0 bg-[#eef1ff] transition-opacity duration-200" style={{ opacity: flash ? 1 : 0 }} />
     </main>
   )

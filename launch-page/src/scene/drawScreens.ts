@@ -134,14 +134,16 @@ export function drawPanorama(g: G, t: number, boot: number, speed: number) {
   g.setLineDash([])
 
   // app row; the last two stay in view beside the Launch screen
-  ;['Requests', 'Product Map', 'Calendar', 'Feedback'].forEach((name, i) => {
+  ;['Calendar', 'Requests', 'Product Map', 'Action Items'].forEach((name, i) => {
     const x = 1850 + i * 172
     g.fillStyle = i === Math.floor(t / 2) % 4 ? 'rgba(92,200,255,.24)' : 'rgba(255,255,255,.05)'
     g.beginPath()
     g.roundRect(x - 72, 52, 144, 164, 22)
     g.fill()
-    icon(g, modules.indexOf(name), x, 114, 26, i === Math.floor(t / 2) % 4 ? '#9be0ff' : ICE)
-    text(g, name, x, 184, 22, ICE)
+    icon(g, modules.indexOf(name), x, name.includes(' ') ? 104 : 114, 26, i === Math.floor(t / 2) % 4 ? '#9be0ff' : ICE)
+    // Two words take two lines, so the Launch screen does not cut into them.
+    const words = name.split(' ')
+    words.forEach((w, k) => text(g, w, x, 184 + (k - (words.length - 1) / 2) * 26, 22, ICE))
   })
   text(g, new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), 2610, 140, 40, '#ffffff', 300)
   if (boot < 1) g.restore()
