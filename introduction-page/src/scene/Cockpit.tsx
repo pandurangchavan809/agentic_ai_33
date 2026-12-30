@@ -16,7 +16,37 @@ function makeCanvas(w: number, h: number) {
   return { g: canvas.getContext('2d', { willReadFrequently: true })!, texture }
 }
 
-/** Panel with rounded corners and 0..1 texture coordinates, bent towards the driver at the ends. */
+/**
+ * Wide panel bent towards the driver at the ends, built from upright strips. Its depth depends only on x,
+ * so a frame placed behind it follows the same curve and cannot poke through.
+ */
+function curved(w: number, h: number, r: number, bend: number) {
+  const xs: number[] = []
+  for (let i = 0; i <= 8; i++) xs.push(-w / 2 + r * (1 - Math.cos((i / 8) * (Math.PI / 2))))
+  for (let i = 1; i < 60; i++) xs.push(-w / 2 + r + ((w - 2 * r) * i) / 60)
+  for (let i = 8; i >= 0; i--) xs.push(w / 2 - r * (1 - Math.cos((i / 8) * (Math.PI / 2))))
+  const position: number[] = []
+  const uv: number[] = []
+  const index: number[] = []
+  xs.forEach((x, i) => {
+    const corner = Math.max(0, Math.abs(x) - (w / 2 - r))
+    const y = h / 2 - r + Math.sqrt(Math.max(0, r * r - corner * corner))
+    position.push(x, -y, bend * x * x, x, y, bend * x * x)
+    uv.push(x / w + 0.5, 0.5 - y / h, x / w + 0.5, 0.5 + y / h)
+    if (i) {
+      const a = i * 2 - 2
+      index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3)
+    }
+  })
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3))
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  geometry.setIndex(index)
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+/** Flat panel with rounded corners and 0..1 texture coordinates. */
 function panel(w: number, h: number, r: number, bend: number) {
   const s = new THREE.Shape()
   const [x, y] = [w / 2, h / 2]
@@ -56,8 +86,8 @@ export function Cockpit() {
   const cabin = useRef<THREE.PointLight>(null)
   const geo = useMemo(
     () => ({
-      pano: panel(1.36, 0.136, 0.03, 0.16),
-      panoBezel: panel(1.38, 0.156, 0.036, 0.16),
+      pano: curved(1.36, 0.136, 0.03, 0.16),
+      panoBezel: curved(1.38, 0.156, 0.036, 0.16),
       centre: panel(DISPLAY.w, DISPLAY.h, 0.022, 0),
       centreBezel: panel(DISPLAY.w + 0.018, DISPLAY.h + 0.018, 0.028, 0),
     }),
