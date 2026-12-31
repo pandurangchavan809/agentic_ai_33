@@ -28,6 +28,7 @@ Packages: React 19, TypeScript, Vite 8, Tailwind CSS 4, three.js with React Thre
 | File | Purpose | Safe to edit? |
 |---|---|---|
 | `src/launch/Launch.tsx` | Launch text, button and full launch sequence | Text: yes. Sequence: only if asked |
+| `src/launch/Opening.tsx` | Black first screen with the Visteon logo; a click on the logo starts everything | Only if asked |
 | `src/launch/audio.ts` | All sound, made in code. Finale sounds follow some of the bursts in `Fireworks` (`Particles.tsx`) | Only if asked |
 | `src/content.ts` | Module names used by the shared cockpit code; not shown here | No |
 | `src/index.css` | Colours, text styles, Launch button | Only if asked |
@@ -74,6 +75,8 @@ Main `stage` values:
 | `word`, `party` | Particles form the logo; fireworks time (-1 = off) |
 
 ### Launch phases
+
+Before these phases, `Opening.tsx` shows a black screen with the Visteon logo. A click on the logo starts the sound and the `drive` timeline (browsers block sound until then).
 
 1. `drive`: lights blink on, camera circles the car, door opens, camera goes in, screens start.
 2. `armed`: the Launch button is on the car's centre screen and can be pressed.

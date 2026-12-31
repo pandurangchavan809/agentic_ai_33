@@ -25,16 +25,8 @@ function Loader() {
   const progress = useProgress((s) => s.progress)
   useEffect(() => whenReady(() => setDone(true)), [])
   return (
-    <div
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] transition-opacity duration-700"
-      style={{ opacity: done ? 0 : 1 }}
-      role="progressbar"
-      aria-label="Loading the car"
-      aria-valuenow={Math.round(progress)}
-      aria-hidden={done}
-    >
-      <div className="h-full origin-left bg-sky transition-transform duration-300" style={{ transform: `scaleX(${Math.max(0.06, progress / 100)})` }} />
-    </div>
+    // For screen readers only: the opening screen stays pure black.
+    <div className="sr-only" role="progressbar" aria-label="Loading the car" aria-valuenow={Math.round(progress)} aria-hidden={done} />
   )
 }
 

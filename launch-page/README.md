@@ -31,13 +31,13 @@ Follow section 6 of [PROJECT.md](PROJECT.md). It has two methods and prompts you
 
 All sound is made in code by `src/launch/audio.ts`. There are no audio files and nothing to license. The cues are called from the timelines in `src/launch/Launch.tsx`.
 
-- Browsers keep a page silent until the first click, tap or key. The Launch button always has sound. To hear the drive into the car too, press any key as soon as the page opens, or start Chrome with `--autoplay-policy=no-user-gesture-required`.
+- The page opens on a black screen with the Visteon logo. Click the logo to begin: browsers only allow sound after a click, so that click starts the sound and the drive together.
 - Press **M** to switch the sound off or on.
 
 ## On launch day
 
 - Use Chrome or Edge with hardware acceleration on.
-- Open the page shortly before the CEO arrives. The drive into the car starts as soon as it loads.
+- Open the page shortly before the CEO arrives. It waits on the Visteon logo until someone clicks the logo, then the drive starts.
 - The celebration never restarts. Refresh the page to rehearse again.
 - The button only plays the animation. It does not deploy or switch on anything.
 - Rehearse once on the real computer and big screen.

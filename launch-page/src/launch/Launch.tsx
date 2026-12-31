@@ -4,6 +4,7 @@ import { calm, DISPLAY, displayPose, live, type Pose, stage, whenReady } from '.
 import visteon from '../visteon-logo.png'
 import logo from '../vshows-logo.png'
 import { sound, startAudio, stopAudio } from './audio'
+import Opening from './Opening'
 
 /**
  * Parks the camera so the car's display is large and whole with the dashboard around it.
@@ -31,6 +32,13 @@ export default function Launch() {
   const [flash, setFlash] = useState(false)
   const [entering, setEntering] = useState(false)
   const drive = useRef<gsap.core.Timeline | null>(null)
+  const [opened, setOpened] = useState(false)
+  const corner = useRef<HTMLImageElement>(null)
+  /** Set once the car has loaded; the black opening screen calls it on the first click. */
+  const begin = useRef(() => {})
+  const home = useCallback(() => corner.current, [])
+  const start = useCallback(() => begin.current(), [])
+  const done = useCallback(() => setOpened(true), [])
 
   // Lamps blink awake, light streams in, a turn around the car, then in through the door to the screen.
   useEffect(() => {
@@ -45,11 +53,13 @@ export default function Launch() {
       }
       if (calm()) {
         Object.assign(stage, seat, parked(), { cabin: 1, screens: 1, ambient: 0.8, headlights: 1, speed: 0 })
-        return arm()
+        begin.current = arm
+        return
       }
       const flow = 'power2.inOut'
-      const tl = gsap.timeline({ onComplete: arm })
+      const tl = gsap.timeline({ onComplete: arm, paused: true })
       drive.current = tl
+      begin.current = () => void tl.play()
       tl.to(stage, { headlights: 1, duration: 0.06 }, 0.6)
         .to(stage, { headlights: 0.05, duration: 0.16 })
         .to(stage, { headlights: 1.2, duration: 0.06 }, '+=0.12')
@@ -128,9 +138,10 @@ export default function Launch() {
       <header className="absolute inset-x-[max(4vw,20px)] top-[max(2.2vh,14px)] flex min-h-[2.4em] items-center justify-between text-[clamp(1.05rem,1.5vw,2.3rem)] leading-none">
         {/* Outside the car only: the cockpit belongs to the Launch button. */}
         <img
+          ref={corner}
           src={visteon}
           alt="Visteon"
-          className={`w-[clamp(125px,11vw,250px)] ${phase === 'party' || (phase === 'drive' && !entering) ? '' : 'opacity-0 transition-opacity duration-700'}`}
+          className={`w-[clamp(125px,11vw,250px)] ${opened ? '' : 'invisible'} ${phase === 'party' || (phase === 'drive' && !entering) ? '' : 'opacity-0 transition-opacity duration-700'}`}
         />
         {phase === 'party' && (
           <p role="status" className="on-air flex h-[2.4em] items-center gap-[0.7em] pr-[1.15em] pl-[1em] font-semibold">
@@ -154,6 +165,8 @@ export default function Launch() {
           </div>
         </div>
       )}
+
+      {!opened && <Opening home={home} onStart={start} onDone={done} />}
 
       <div className="pointer-events-none absolute inset-0 bg-[#eef1ff] transition-opacity duration-200" style={{ opacity: flash ? 1 : 0 }} />
     </main>

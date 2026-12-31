@@ -89,6 +89,18 @@
 .on-air-dot::after { animation-delay: 1.2s; }
 @keyframes ping { from { transform: scale(1); opacity: 0.55; } to { transform: scale(2.7); opacity: 0; } }
 
+/* The black first screen: the Visteon logo comes out of the dark, then a light passes over it now and then */
+.opening-logo { animation: emerge 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both; }
+.opening-sheen { position: absolute; inset: 0; overflow: hidden; mask-size: 100% 100%; -webkit-mask-size: 100% 100%; }
+.opening-sheen::before {
+  content: ''; position: absolute; inset: 0; transform: translateX(-110%);
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.85) 50%, transparent 62%);
+  animation: sheen 6s ease-in-out 2.4s infinite;
+}
+.opening[data-leaving='true'] .opening-sheen { opacity: 0; animation: none; transition: opacity 0.25s; }
+@keyframes emerge { from { opacity: 0; transform: scale(0.94); filter: blur(10px); } }
+@keyframes sheen { 0% { transform: translateX(-110%); } 32%, 100% { transform: translateX(110%); } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

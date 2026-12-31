@@ -195,7 +195,7 @@ export function stopAudio() {
 }
 
 /** Plays a cue now. The click on Launch may itself be what allows sound: that takes a moment, passed on as `late`. */
-function cue(play: (late: number) => void) {
+function cue(play: (late: number) => void, patience = 0.55) {
   return () => {
     const c = ctx
     if (!c) return
@@ -203,7 +203,7 @@ function cue(play: (late: number) => void) {
     const asked = performance.now()
     void c.resume().then(() => {
       const late = (performance.now() - asked) / 1000
-      if (c === ctx && late < 0.55) play(late)
+      if (c === ctx && late < patience) play(late)
     }, () => {})
   }
 }
@@ -212,6 +212,12 @@ const fall = [[50, 57, 62, 66, 69], [49, 57, 61, 64, 69], [47, 54, 59, 62, 66], 
 let rounds = 0
 
 export const sound = {
+  /** The first click, on the black Visteon screen: a soft glass note as the logo starts to move. */
+  open: cue(() => {
+    bell(69, 0, 0.11, 2.6, -0.15)
+    bell(76, 0.12, 0.08, 2.8, 0.15)
+    air({ at: 0.2, from: 350, to: 2600, type: 'bandpass', dur: 1.4, attack: 0.8, gain: 0.07, wet: 0.5 })
+  }, 1.2),
   /** Black screen: a deep, quiet chord rises. */
   dark: cue(() => {
     chord([38, 45, 50, 53, 57], 0.16, 300, 0.9)
