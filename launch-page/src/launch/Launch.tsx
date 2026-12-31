@@ -144,7 +144,7 @@ export default function Launch() {
           className={`w-[clamp(125px,11vw,250px)] ${opened ? '' : 'invisible'} ${phase === 'party' || (phase === 'drive' && !entering) ? '' : 'opacity-0 transition-opacity duration-700'}`}
         />
         {phase === 'party' && (
-          <p role="status" className="on-air flex h-[2.4em] items-center gap-[0.7em] pr-[1.15em] pl-[1em] font-semibold">
+          <p role="status" className="on-air flex h-[2.4em] text-[max(0.75rem,0.68em)] items-center gap-[0.7em] pr-[1.15em] pl-[1em] font-semibold">
             <span className="on-air-dot" aria-hidden="true" />
             <span className="on-air-word"><span className="sr-only">VShows is </span>Now live</span>
           </p>

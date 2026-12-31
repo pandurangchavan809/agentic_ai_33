@@ -132,9 +132,13 @@ export function Road() {
       markMaterial.opacity = Math.min(1, v) * 0.5 * stage.light
     }
     if (rush.current) {
+      // In the finale the camera stands beside the car (x -8 to -10, eye height 0.95 or more). Lights stay below its eye,
+      // so none can cross the logo, and the ones that would pass close to the lens as thick bars are left out.
+      const finale = stage.party >= 0
       lights.forEach((l, i) => {
-        tmp.position.set(l.x, l.y, 40 - ((l.z + travel.current * l.s) % 80))
-        tmp.scale.set(0.014, 0.014, 0.12 + v * 1.7 * l.s)
+        tmp.position.set(l.x, finale ? l.y * 0.5 : l.y, 40 - ((l.z + travel.current * l.s) % 80))
+        const size = finale && l.x < -5.5 ? 0 : 0.014
+        tmp.scale.set(size, size, size && 0.12 + v * 1.7 * l.s)
         tmp.updateMatrix()
         rush.current!.setMatrixAt(i, tmp.matrix)
         rush.current!.setColorAt(i, l.c)

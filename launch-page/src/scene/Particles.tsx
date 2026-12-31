@@ -119,16 +119,19 @@ export function Particles() {
 export function Fireworks() {
   const { geometry, material } = useMemo(() => {
     const bursts = 18
+    // three more fill the far left, beside the logo: [depth, height, side, birth]
+    const farLeft = [[4.4, 2.9, -6.2, 0.75], [3.6, 2.1, -5.5, 2], [5, 3.5, -6.8, 3.25]]
     const each = 190
-    const n = bursts * each * 2
+    const n = (bursts + farLeft.length) * each * 2
     const centre = new Float32Array(n * 3)
     const velocity = new Float32Array(n * 3)
     const info = new Float32Array(n * 3) // birth, tail, hue
     const v = new THREE.Vector3()
     let i = 0
-    for (let b = 0; b < bursts; b++) {
-      const c = [2.5 + Math.random() * 7, 1.8 + Math.random() * 3.4, (b % 2 ? 1 : -1) * (1.2 + Math.random() * 5.5)]
-      const birth = 0.35 + (b / bursts) * 3.7
+    for (let b = 0; b < bursts + farLeft.length; b++) {
+      const extra = farLeft[b - bursts]
+      const c = extra?.slice(0, 3) ?? [2.5 + Math.random() * 7, 1.8 + Math.random() * 3.4, (b % 2 ? 1 : -1) * (1.2 + Math.random() * 5.5)]
+      const birth = extra ? extra[3] : 0.35 + (b / bursts) * 3.7
       const hue = Math.random()
       const power = 3.2 + Math.random() * 2.4
       for (let k = 0; k < each; k++) {
